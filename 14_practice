@@ -1,0 +1,100 @@
+#include <iostream>
+#include <vector>
+#include <limits>
+#include <string>
+
+int getSafeInt(const std::string& prompt) {
+    int value;
+    while (true) {
+        std::cout << prompt;
+        if (std::cin >> value) {
+            if (std::cin.peek() == '\n' || std::cin.peek() == ' ') {
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                return value;
+            }
+        }
+        std::cout << "[Ошибка]\n";
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+}
+
+bool passesFilter(int x, int filterMode) {
+    switch (filterMode) {
+        case 1: return true;          // Без фильтра
+        case 2: return x % 2 == 0;    // Только чётные
+        case 3: return x % 2 != 0;    // Только нечётные
+        case 4: return x > 0;         // Только положительные
+        case 5: return x < 0;         // Только отрицательные
+        case 6: return x % 10 == 0;   // Только кратные 10
+        case 7: return x % 5 == 0;    // Только кратные 5
+        default: return true;
+    }
+}
+
+int findMaxFiltered(const std::vector<int>& arr, int n, int filterMode) {
+    // Базовый случай: дошли до первого элемента
+    if (n == 1) {
+        return passesFilter(arr[0], filterMode) ? arr[0] : std::numeric_limits<int>::min();
+    }
+
+    // Рекурсивный шаг: ищем максимум в предыдущих (n - 1) элементах
+    int maxOfRest = findMaxFiltered(arr, n - 1, filterMode);
+
+    // Проверяем текущий элемент через фильтр
+    int currentVal = passesFilter(arr[n - 1], filterMode) ? arr[n - 1] : std::numeric_limits<int>::min();
+
+    return (currentVal > maxOfRest) ? currentVal : maxOfRest;
+}
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+
+    std::cout << "Поиск максимального элемента\n";
+
+    while (true) {
+        int n = getSafeInt("\nВведите размер массива N (или 0 для выхода): ");
+
+        if (n == 0) {
+            break;
+        }
+        if (n < 0) {
+            std::cout << "[Ошибка: размер должен быть больше 0]\n";
+            continue;
+        }
+
+        // Ввод массива
+        std::vector<int> arr(n);
+        for (int i = 0; i < n; ++i) {
+            arr[i] = getSafeInt("  Элемент [" + std::to_string(i + 1) + "/" + std::to_string(n) + "]: ");
+        }
+
+        std::cout << "\nВыберите фильтр для поиска максимума:\n";
+        std::cout << "  1 - Без фильтра\n";
+        std::cout << "  2 - Только чётные числа\n";
+        std::cout << "  3 - Только нечётные числа\n";
+        std::cout << "  4 - Только положительные\n";
+        std::cout << "  5 - Только отрицательные\n";
+        std::cout << "  6 - Только кратные 10\n";
+        std::cout << "  7 - Только кратные 5\n";
+
+        int mode;
+        while (true) {
+            mode = getSafeInt("Ваш выбор (1-7): ");
+            if (mode >= 1 && mode <= 7) break;
+            std::cout << "[Ошибка]\n";
+        }
+
+        // Запуск
+        int result = findMaxFiltered(arr, n, mode);
+
+        if (result == std::numeric_limits<int>::min()) {
+            std::cout << "\n>>> В массиве нет элементов, подходящих под выбранный фильтр! <<<\n";
+        } else {
+            std::cout << "\n>>> Максимальный элемент: " << result << " <<<\n";
+        }
+        std::cout << "\n";
+    }
+
+    return 0;
+}
