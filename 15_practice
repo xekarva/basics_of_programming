@@ -1,0 +1,41 @@
+#include <iostream>
+#include <vector>
+#include <clocale>
+
+using namespace std;
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+
+    const int DAYS = 10;
+    vector<double> temps(DAYS);
+
+    cout << "Введите температуру за " << DAYS << " дней:\n";
+    // Ввод значений через обычный итератор
+    for (auto it = temps.begin(); it != temps.end(); ++it) {
+        cin >> *it;
+    }
+
+    int frostDays = 0;
+
+    // Подсчёт дней ниже 0 и замена значений выше +30 через обычный итератор
+    for (auto it = temps.begin(); it != temps.end(); ++it) {
+        if (*it < 0) {
+            frostDays++;
+        }
+        if (*it > 30) {
+            *it = 30;
+        }
+    }
+
+    cout << "Количество дней с температурой ниже 0: " << frostDays << endl;
+
+    cout << "Обновлённый список температур: ";
+    // Вывод результата через константный итератор
+    for (auto cit = temps.cbegin(); cit != temps.cend(); ++cit) {
+        cout << *cit << " ";
+    }
+    cout << endl;
+
+    return 0;
+}
